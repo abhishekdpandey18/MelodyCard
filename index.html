@@ -6,7 +6,7 @@
   <title>MelodyCard Studio — Neon 4 Creative Studio</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -265,8 +265,6 @@
       border-bottom: 1px solid rgba(255,255,255,0.08);
     }
   </style>
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <meta name="theme-color" content="#6366f1" />
 </head>
 <body class="bg-[#050505] text-white select-none">
 
@@ -1626,14 +1624,9 @@
     function exportHtmlSnapshot() {
       const mount = document.getElementById('card-mount');
       if (!mount) return;
-      const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>MelodyCard Snapshot</title><script src="https://cdn.tailwindcss.com/3.4.17"><\/script></head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#050505;color:#fff;">${mount.innerHTML}  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-  </script>
-</body></html>`;
+      const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>MelodyCard Snapshot</title><script src="https://cdn.tailwindcss.com/3.4.17"><\/script>  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#6366f1" />
+</head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#050505;color:#fff;">${mount.innerHTML}</body></html>`;
       const blob = new Blob([html], { type: 'text/html' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -5044,6 +5037,13 @@
       safeBoot();
     }
   })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
