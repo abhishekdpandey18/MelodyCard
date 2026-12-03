@@ -6,7 +6,7 @@
   <title>MelodyCard Studio — Neon 4 Creative Studio</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1220,9 +1220,9 @@
     let recentPresets = [];
     try {
       const fp = localStorage.getItem('melodycard_v4_favs');
-      if (fp) favoritePresets = JSON.parse(fp);
+      if (fp) { const pfp = JSON.parse(fp); if (Array.isArray(pfp)) favoritePresets = pfp; }
       const rp = localStorage.getItem('melodycard_v4_recent');
-      if (rp) recentPresets = JSON.parse(rp);
+      if (rp) { const prp = JSON.parse(rp); if (Array.isArray(prp)) recentPresets = prp; }
       if (location.hash && location.hash.startsWith('#cfg=')) {
         const decoded = JSON.parse(decodeURIComponent(atob(location.hash.slice(5))));
         Object.assign(state, decoded);
@@ -1235,9 +1235,19 @@
       const savedSlot = Number(localStorage.getItem('melodycard_v4_active_slot'));
       if (savedSlot >= 1 && savedSlot <= 3) activeSlot = savedSlot;
       const slotRaw = localStorage.getItem(`melodycard_v4_slot_${activeSlot}`) || localStorage.getItem('melodycard_v4_state');
-      if (slotRaw) Object.assign(state, JSON.parse(slotRaw));
+      if (slotRaw) {
+        const parsed = JSON.parse(slotRaw);
+        if (parsed && typeof parsed === 'object') {
+          Object.assign(state, parsed);
+          if (!Array.isArray(state.chatParticipants) || !state.chatParticipants.length) state.chatParticipants = createDefaultConfig().chatParticipants;
+          if (!Array.isArray(state.chatMessages)) state.chatMessages = createDefaultConfig().chatMessages;
+        }
+      }
       const savedPresets = localStorage.getItem('melodycard_v4_custom_presets');
-      if (savedPresets) customPresets = JSON.parse(savedPresets);
+      if (savedPresets) {
+        const cp = JSON.parse(savedPresets);
+        if (Array.isArray(cp)) customPresets = cp;
+      }
     } catch (e) {}
 
     function pushUndo() {
@@ -5016,7 +5026,23 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    window.addEventListener('DOMContentLoaded', init);
+    function safeBoot() {
+      try {
+        init();
+      } catch (err) {
+        console.error('MelodyCard init error:', err);
+        try { localStorage.removeItem('melodycard_v4_state'); } catch (e) {}
+        state = createDefaultConfig();
+        renderPresetsGallery();
+        renderTabsAndControls();
+        renderStage();
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', safeBoot);
+    } else {
+      safeBoot();
+    }
   })();
   </script>
 </body>
