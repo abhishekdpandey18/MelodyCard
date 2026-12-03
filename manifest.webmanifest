@@ -1,0 +1,8 @@
+{
+  "name": "MelodyCard Studio",
+  "short_name": "MelodyCard",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#6366f1"
+}
